@@ -18,7 +18,6 @@ from engine.prediction.lstm_signal import (
     LEARNING_RATE,
     SEED,
     WINDOW,
-    load_model,
     predict_next,
     save_model,
     save_probs,

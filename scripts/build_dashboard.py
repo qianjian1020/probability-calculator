@@ -26,7 +26,7 @@ import random
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from engine.backtest.experiments import _two_sided_binomial_p, paired_comparison
+from engine.backtest.experiments import paired_comparison
 from engine.prediction.combined_pick import POSITIONS, combine_position
 from engine.prediction.lstm_signal import (
     EPOCHS,
@@ -355,7 +355,6 @@ def build_dashboard(root_dir: Path, lottery: str = "fc3d") -> Path:
 
     # 2) 本期（下一期）选号：频率 + 结合
     stats = compute_position_stats(draws, window=FREQ_WINDOW)
-    freq_picks = pick_seven(draws, window=FREQ_WINDOW)
     combined_picks: Dict[str, Dict[str, list]] = {}
     scores: Dict[str, Dict[int, float]] = {}
     for pos_idx, pos in enumerate(POSITIONS):
@@ -430,6 +429,12 @@ def build_dashboard(root_dir: Path, lottery: str = "fc3d") -> Path:
         f"{st['current']} 连红" if st["current_hit"] else f"{st['current']} 连败"
     )
     streak_class = "hot" if st["current_hit"] else "cold"
+    comb_streak_label = (
+        f"{comb_st['current']} 连红"
+        if comb_st["current_hit"]
+        else f"{comb_st['current']} 连败"
+    )
+    comb_streak_class = "hot" if comb_st["current_hit"] else "cold"
 
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -502,7 +507,7 @@ document.addEventListener('click', ev => {{
 <div class="card"><div class="k">十位保留</div><div class="v">{' '.join(map(str, combined_picks['十位']['kept']))}</div><div class="d">排除 {' '.join(map(str, combined_picks['十位']['excluded']))}</div></div>
 <div class="card"><div class="k">个位保留</div><div class="v">{' '.join(map(str, combined_picks['个位']['kept']))}</div><div class="d">排除 {' '.join(map(str, combined_picks['个位']['excluded']))}</div></div>
 <div class="card"><div class="k">直选单式</div><div class="v">343 <small>注</small></div><div class="d">成本 686 元 · 覆盖 34.3%</div></div>
-<div class="card"><div class="k">当前状态</div><div style="margin-top:8px"><span class="badge {streak_class}">{streak_label}</span></div><div class="d">频率规则 · 最长连红 {st['longest_hit']} 期 · 最长连败 {st['longest_miss']} 期</div></div>
+<div class="card"><div class="k">当前状态</div><div style="margin-top:8px"><span class="badge {comb_streak_class}">{comb_streak_label}</span></div><div class="d">结合规则 · 近 20 期冻结回测 · 最长连红 {comb_st['longest_hit']} 期 · 最长连败 {comb_st['longest_miss']} 期</div></div>
 <div class="card"><div class="k">累计命中率（频率规则 201 期）</div><div class="v">{freq_rate:.1%}</div><div class="d">命中 {freq_hits}/201 · 理论 34.3% · 累计盈亏 {cum_pnl[-1]:,} 元</div></div>
 </div>
 
