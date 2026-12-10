@@ -21,6 +21,9 @@ jobs:
       - name: Install Ruff linter
         run: python -m pip install --upgrade ruff
 
+      - name: Install LSTM dependencies
+        run: python -m pip install -r requirements-lstm.txt
+
       - name: Lint with Ruff
         run: ruff check .
 
