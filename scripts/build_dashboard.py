@@ -8,6 +8,9 @@
 - 概率推出：0.7^3=34.3% 的推导、期望 -329.28 元、回本需 65.96%、
   201 期实测 32.8% 与 Wilson 95% 区间、逐期配对 McNemar 检验；
 - 历史走势：滚动 20 期命中率折线、累计盈亏折线、每期中/不中红黑点阵；
+- 近 10 期点阵与近 100 期对照：频率组与结合组各取最近 10 期点阵，
+  并列表对照近 10 / 近 20 / 近 100 / 全部命中率（结合组只有 20 期，
+  近 100 期一栏记为无数据，不虚构）。
 - 结论：一句话结论 + 规则冻结声明。
 
 用法（LSTM 专用 venv）：
@@ -144,11 +147,12 @@ def svg_line(
     return "".join(parts)
 
 
-def svg_dots(rows, per_row: int = 40, cell: int = 20, r: int = 8, kind: str = "freq") -> str:
+def svg_dots(rows, per_row: int = 40, cell: int = 20, r: int = 8, kind: str = "freq", offset: int = 0) -> str:
     """每期中/不中点阵：红点=中，灰点=不中；点击红点弹出该期选号与开奖。
 
     rows 每项含 issue/date/actual/kept/hit。JS 弹窗用页面内嵌的 LEDGER 数据；
-    <title> 作为无 JS 时的悬停兜底。
+    <title> 作为无 JS 时的悬停兜底。offset 是 rows 在 LEDGER[kind] 里的起始下标，
+    切片（如近 10 期）传它才能点对该期。
     """
     n = len(rows)
     nrows = (n + per_row - 1) // per_row
@@ -163,7 +167,7 @@ def svg_dots(rows, per_row: int = 40, cell: int = 20, r: int = 8, kind: str = "f
             f"保留 {row['kept']} {'中' if row['hit'] else '不中'}"
         )
         parts.append(
-            f'<circle class="dot" data-kind="{kind}" data-idx="{i}" cx="{cx}" cy="{cy}" '
+            f'<circle class="dot" data-kind="{kind}" data-idx="{offset + i}" cx="{cx}" cy="{cy}" '
             f'r="{r}" fill="{color}"><title>{title}</title></circle>'
         )
     parts.append("</svg>")
@@ -425,6 +429,20 @@ def build_dashboard(root_dir: Path, lottery: str = "fc3d") -> Path:
     comb_outcomes = [r["combined_hit"] for r in comb_rows if r["combined_hit"] != ""]
     comb_st = streaks([bool(x) for x in comb_outcomes])
 
+    # 近 10 期 / 近 100 期对照（全部由账本当场算出，不硬编码期数与命中数）
+    freq_last10 = freq_outcomes[-10:]
+    freq_last10_hits = sum(freq_last10)
+    freq_last100 = freq_outcomes[-100:]
+    freq_last100_hits = sum(freq_last100)
+    freq_first_n = len(freq_outcomes) - len(freq_last100)
+    freq_first_hits = freq_hits - freq_last100_hits
+    comb_last10 = [bool(x) for x in comb_outcomes[-10:]]
+    comb_last10_hits = sum(comb_last10)
+    comb_hits = sum(bool(x) for x in comb_outcomes)
+    comb_n = len(comb_outcomes)
+    freq_last10_dots = freq_dots[-10:]
+    comb_last10_dots = comb_dots[-10:]
+
     streak_label = (
         f"{st['current']} 连红" if st["current_hit"] else f"{st['current']} 连败"
     )
@@ -467,6 +485,14 @@ td.ex{{background:#ffcdd2;font-weight:700}}td.keep{{background:#c8e6c9}}td.top{{
 <h2>中奖状态 · 每期中/不中</h2>
 <div class="box"><p class="note">频率规则 201 期（红点=中，灰点=不中，从左到右按时间；<b>点红点看该期选号与开奖</b>）· 当前 <span class="badge {streak_class}" style="font-size:15px;padding:2px 10px">{streak_label}</span></p>{svg_dots(freq_dots, per_row=40, cell=20, r=8, kind="freq")}
 <p class="note">结合组近 20 期（点红点看该期选号与开奖）：</p>{svg_dots(comb_dots, per_row=20, cell=20, r=8, kind="combined")}
+<p class="note">近 10 期点阵（点红点看该期选号与开奖）：</p>
+<p class="note">频率规则近 10 期 · 中 {freq_last10_hits}/10</p>{svg_dots(freq_last10_dots, per_row=10, cell=20, r=8, kind="freq", offset=len(freq_dots) - 10)}
+<p class="note">结合组近 10 期 · 中 {comb_last10_hits}/10</p>{svg_dots(comb_last10_dots, per_row=10, cell=20, r=8, kind="combined", offset=len(comb_dots) - 10)}
+<p class="note">回看对照（命中 / 期数 = 命中率）：</p>
+<table class="num"><tr><th></th><th>近 10 期</th><th>近 20 期</th><th>近 100 期</th><th>全部</th></tr>
+<tr><th>频率规则</th><td>{freq_last10_hits}/10 = {freq_last10_hits / 10:.1%}</td><td>{sum(freq_outcomes[-20:])}/20 = {sum(freq_outcomes[-20:]) / 20:.1%}</td><td>{freq_last100_hits}/100 = {freq_last100_hits / 100:.1%}</td><td>{freq_hits}/{len(freq_outcomes)} = {freq_rate:.1%}</td></tr>
+<tr><th>结合组</th><td>{comb_last10_hits}/10 = {comb_last10_hits / 10:.1%}</td><td>{comb_hits}/{comb_n} = {comb_hits / comb_n:.1%}</td><td>—（只有 {comb_n} 期）</td><td>{comb_hits}/{comb_n} = {comb_hits / comb_n:.1%}</td></tr></table>
+<p class="note">频率组近 100 期（{freq_rows[-100]['issue']}–{freq_rows[-1]['issue']}）{freq_last100_hits}/100 = {freq_last100_hits / 100:.1%}，之前 {freq_first_n} 期 {freq_first_hits}/{freq_first_n} = {freq_first_hits / freq_first_n:.1%}；结合组只有 {comb_n} 期（{comb_rows[0]['issue']}–{comb_rows[-1]['issue']}），回看不到 100 期，攒满 100 期还要 {100 - comb_n} 期。近 10 期样本只有 10 期，只看方向，别当结论。</p>
 <p class="note">当前 {comb_st['current']} {'连红' if comb_st['current_hit'] else '连败'}</p>
 <p class="note">说明：结合组 20 期是冻结模型回测（LSTM 在窗口开始前训练一次、期内不更新），与下方“下一期选号”用的最新模型不是同一套参数；频率组 201 期账本为同一规则逐期滚动回测。</p></div>
 <div id="tip" style="display:none;position:fixed;z-index:99;background:#fff;border:1px solid #d32f2f;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);padding:14px;max-width:320px;font-size:14px"></div>
