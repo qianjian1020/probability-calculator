@@ -1,0 +1,100 @@
+name: Daily Forecast, Settlement & Pages Deploy
+
+on:
+  schedule:
+    - cron: "30 14 * * *" # 北京时间每日 22:30（主运行：排3/3D开奖并刷新官网接口后）
+    - cron: "30 15 * * *" # 北京时间每日 23:30（兜底补跑：无新数据时自动跳过不重复发布）
+  workflow_dispatch:
+    inputs:
+      replace_demo:
+        description: "如当前仍是演示快照，拉取到官方真值后自动替换为真值"
+        type: boolean
+        default: true
+      allow_single_source:
+        description: "若辅源超时不可达，允许降级单源并在 source_type 中如实标注"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "daily-forecast-and-pages"
+  cancel-in-progress: false
+
+jobs:
+  run-digit3-engine:
+    runs-on: ubuntu-latest
+    outputs:
+      data_changed: ${{ steps.commit_push.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync latest official draws (non-fatal on upstream block)
+        run: |
+          FLAGS="--lottery all --mode daily"
+          if [ "${{ inputs.replace_demo }}" != "false" ]; then
+            FLAGS="$FLAGS --replace-demo"
+          fi
+          if [ "${{ inputs.allow_single_source }}" != "false" ]; then
+            FLAGS="$FLAGS --allow-single-source"
+          fi
+          python -m scripts.sync_draws $FLAGS || echo "::warning::Official draw sync failed or blocked from runner; continuing with committed snapshots."
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run daily stats, locked settlement, backtest and site build
+        run: python -m engine.main --lottery all
+
+      - name: Run integrity & risk selfcheck
+        run: python -m engine.selfcheck --fail-on-critical
+
+      - name: Commit and push updated snapshots and web report
+        id: commit_push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 仅当数据文件（draws / ledger / snapshots）有实际变更时才提交，避免 23:30 兜底空跑只改时间戳
+          if git status --porcelain data/ | grep -q .; then
+            git add data/ web/
+            git commit -m "daily: forecast & settle $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No new draw/snapshot/ledger changes; skipping commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Pages
+        if: steps.commit_push.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/configure-pages@v5
+
+      - name: Upload web artifact
+        if: steps.commit_push.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "web"
+
+  deploy-pages:
+    needs: run-digit3-engine
+    if: needs.run-digit3-engine.outputs.data_changed == 'true' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
