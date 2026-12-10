@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv-lstm/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Binary model artifacts (retrain with scripts/train_lstm_3d.py)
+*.pt
+
+# macOS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local runtime artifacts
+*.log
+tmp/

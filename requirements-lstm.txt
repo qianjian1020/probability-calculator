@@ -1,0 +1,6 @@
+# LSTM 分位信号专用依赖（PyTorch CPU，Python 3.12）
+# 原项目 KittenCN 用 TensorFlow 2.15.1 + Python 3.11；本机只有 Python 3.12，
+# 故用 PyTorch CPU 同构复现其 sd 配置。安装：python3 -m venv .venv-lstm && .venv-lstm/bin/pip install -r requirements-lstm.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+torch==2.15.0+cpu
