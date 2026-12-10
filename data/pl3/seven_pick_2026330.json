@@ -1,0 +1,68 @@
+{
+  "lottery": "pl3",
+  "rule": "seven_pick_lowest_freq",
+  "window": 100,
+  "total_draws": 301,
+  "based_on_issue": "2026330",
+  "based_on_date": "2026-12-10",
+  "based_on_digits": [
+    1,
+    5,
+    5
+  ],
+  "picks": {
+    "百位": {
+      "excluded": [
+        4,
+        6,
+        7
+      ],
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ]
+    },
+    "十位": {
+      "excluded": [
+        0,
+        1,
+        3
+      ],
+      "kept": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "个位": {
+      "excluded": [
+        4,
+        5,
+        8
+      ],
+      "kept": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        9
+      ]
+    }
+  },
+  "combo_count": 343,
+  "cost_rmb": 686,
+  "coverage": 0.343,
+  "straight_prize_rmb": 1040,
+  "expected_value_rmb": -329.28
+}
