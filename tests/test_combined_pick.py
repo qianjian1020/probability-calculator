@@ -3,8 +3,10 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from engine.prediction.combined_pick import build_combined_picks, combine_position
+from engine.sources.draw_loader import load_draws
 
 HAS_TORCH = importlib.util.find_spec("torch") is not None
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +36,11 @@ class TestCombinePosition(unittest.TestCase):
         self.assertEqual(out["excluded"], [7, 8, 9])
 
     def test_build_combined_picks_on_real_snapshot(self):
-        result = build_combined_picks(ROOT, lottery="fc3d", window=100)
+        # Use the draw history available when the checked-in model was trained.
+        draws = [draw for draw in load_draws(ROOT, "fc3d") if draw.issue <= "2026330"]
+        with patch("engine.prediction.combined_pick.load_draws", return_value=draws):
+            result = build_combined_picks(ROOT, lottery="fc3d", window=100)
+        self.assertEqual(result["based_on_issue"], "2026330")
         self.assertEqual(result["combo_count"], 343)
         self.assertEqual(result["cost_rmb"], 686)
         self.assertEqual(result["coverage"], 0.343)
