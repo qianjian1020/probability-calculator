@@ -40,6 +40,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install LSTM dependencies
+        run: python -m pip install -r requirements-lstm.txt
+
       - name: Sync latest official draws (non-fatal on upstream block)
         run: |
           FLAGS="--lottery all --mode daily"
@@ -50,9 +53,6 @@ jobs:
             FLAGS="$FLAGS --allow-single-source"
           fi
           python -m scripts.sync_draws $FLAGS || echo "::warning::Official draw sync failed or blocked from runner; continuing with committed snapshots."
-
-      - name: Install LSTM dependencies
-        run: python -m pip install -r requirements-lstm.txt
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
