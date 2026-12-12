@@ -2,10 +2,9 @@
 
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from engine.prediction.seven_pick import build_picks, build_straight_combos, pick_seven
-from engine.sources.draw_loader import DrawRecord, load_draws
+from engine.sources.draw_loader import DrawRecord
 
 
 def _draw(issue: str, digits):
@@ -68,11 +67,10 @@ class TestSevenPick(unittest.TestCase):
         # 逐位“实际数字落在排除集里”的比例应在 30% 附近。
         from scripts.verify_seven_pick import verify_seven_pick
 
-        root = Path(__file__).resolve().parent.parent
-        draws = [draw for draw in load_draws(root, "fc3d") if "2026030" <= draw.issue <= "2026330"]
-        with patch("scripts.verify_seven_pick.load_draws", return_value=draws):
-            result = verify_seven_pick(root, lottery="fc3d", window=100)
-        self.assertEqual(result["trials"], 201)
+        result = verify_seven_pick(
+            Path(__file__).resolve().parent.parent, lottery="fc3d", window=100
+        )
+        self.assertGreaterEqual(result["trials"], 201)  # 期数随每日同步增长，不写死
         self.assertGreaterEqual(result["hit_rate"], 0.25)
         self.assertLessEqual(result["hit_rate"], 0.45)
         self.assertGreaterEqual(result["binomial_p_vs_expected"], 0.05)
