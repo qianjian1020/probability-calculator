@@ -140,3 +140,11 @@ issue,draw_date,draw_code,strategy_id,strategy_name,tickets_count,cost_rmb,hit,p
 2026336,2026-12-16,017,shadow_pick5_zu6,基线·10选5半包组六（10注/20元）,10,20,0,0,-20,-20,baseline_fixed_no_lock,2026-12-16T22:18:30Z
 2026336,2026-12-16,017,shadow_two_dan_zu6,基线·双胆全拖组六（8注/16元）,8,16,0,0,-16,157,baseline_fixed_no_lock,2026-12-16T22:18:30Z
 2026336,2026-12-16,017,shadow_corridor_zu6_all,基线·主走廊组六全包（33注/66元，超预算对照）,33,66,0,0,-66,107,baseline_fixed_no_lock,2026-12-16T22:18:30Z
+2026337,2026-12-17,366,locked_zhixuan,锁盘·直选（定位精选）,5,10,0,0,-10,-10,394cc6d2d8a36eca8d0f70ffb49ad1131adc513f9f81dd6bc3e3c913a78349cb,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,locked_hezhi,锁盘·和值（主走廊组六精选）,10,20,0,0,-20,-20,394cc6d2d8a36eca8d0f70ffb49ad1131adc513f9f81dd6bc3e3c913a78349cb,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,locked_dantuo,锁盘·胆拖（不定位2胆全拖）,8,16,0,0,-16,-16,394cc6d2d8a36eca8d0f70ffb49ad1131adc513f9f81dd6bc3e3c913a78349cb,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,locked_zu3,锁盘·组三（对子精选）,5,10,1,346,336,-10,394cc6d2d8a36eca8d0f70ffb49ad1131adc513f9f81dd6bc3e3c913a78349cb,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,locked_zu6,锁盘·组六（10选5半包复式）,10,20,0,0,-20,153,394cc6d2d8a36eca8d0f70ffb49ad1131adc513f9f81dd6bc3e3c913a78349cb,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,shadow_pick5_zu6,基线·10选5半包组六（10注/20元）,10,20,0,0,-20,-20,baseline_fixed_no_lock,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,shadow_two_dan_zu6,基线·双胆全拖组六（8注/16元）,8,16,0,0,-16,-16,baseline_fixed_no_lock,2026-12-17T19:14:39Z
+2026337,2026-12-17,366,shadow_corridor_zu6_all,基线·主走廊组六全包（33注/66元，超预算对照）,33,66,0,0,-66,-66,baseline_fixed_no_lock,2026-12-17T19:14:39Z
